@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFD400" />
+
+    <title>FOKAK — Have a Brownie.</title>
+    <meta
+      name="description"
+      content="FOKAK is a modern Egyptian bakery. Browse the menu, build your own mixed box, and order brownies, cookies and pastries online."
+    />
+
+    <!-- Open Graph / social preview. Absolute URLs — the Open Graph spec
+         expects a full URL and not every crawler resolves a relative one
+         against the page location. fokak.net was attached in Phase 7 part
+         two. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://fokak.net/" />
+    <meta property="og:title" content="FOKAK — Have a Brownie." />
+    <meta
+      property="og:description"
+      content="A modern Egyptian bakery. Browse the menu, build your own mixed box, and order online."
+    />
+    <meta property="og:image" content="https://fokak.net/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Montserrat/Cairo (body: Latin / Arabic) + Baloo 2/Baloo Bhaijaan 2
+         (bold rounded display stand-in — see styles/index.css for the
+         one-line swap point once the real "FOKAK Bold" file lands).
+
+         SELF-HOSTED as of 2026-09-25: the @font-face rules live in
+         styles/fonts.css and the files in public/fonts (SIL OFL 1.1, see
+         public/fonts/OFL.txt). They used to come from fonts.googleapis.com,
+         which made the first impression of every visit depend on a third
+         party answering and made the browser audit fail at random when the
+         display face arrived late and every measurement was of the much
+         wider fallback.
+
+         Only the two faces the FIRST PAINT needs are preloaded — and which two depends on the visitor's language. The
+         rest are fetched normally, from the same origin, and Google's own unicode-range split means a browser only
+         ever takes the subsets it needs. -->
+
+    <!-- LOCALE BOOT (2026-11-26). The page ships as lang="en" and React switches to Arabic in an effect, AFTER the
+         first render — so every Arabic visit used to download the Latin body and display files (Poppins, then
+         Montserrat, and Baloo 2): from a static preload here, and from a first render laid out in the English font
+         stack. This reads a link's ?lang= first, then this visit's link language (sessionStorage 'fokak.languageThisVisit'), both 2026-12-06, then the SAME key the language provider reads (src/i18n/provider.tsx: 'fokak.language' — 'ar',
+         or anything else = English), sets lang/dir for Arabic before the first render (the provider sets the same
+         values a moment later), and preloads only that language's body and display faces.
+
+         INLINE, not a file: a script in <head> that is a separate request blocks rendering for a round trip on every
+         load. It is a few hundred bytes. src/lib/__tests__/localeBoot.test.ts runs THIS script, read out of this file.
+
+         FAIL-SAFE BY CONSTRUCTION: it only ever moves the language switch earlier and adds preload hints. Everything
+         inside one try/catch, so if it throws, is blocked (a CSP without 'unsafe-inline'), or JavaScript is off, the
+         document keeps exactly what it ships with — lang="en" dir="ltr", the English stack — and the provider applies
+         the stored language after the first render, as it always did. Fonts are chosen by CSS on html[lang], never by
+         this script, so they are correct in every case; the only cost of a failure is the old one (an Arabic visit
+         also fetches the Latin files). Nothing waits on it and it has no loop that can run long. -->
+    <script>
+      (function () {
+        try {
+          var arabic = false;
+          var fromLink = /[?&]lang=(en|ar)(?:&|$)/.exec(window.location.search);
+          if (fromLink) {
+            arabic = fromLink[1] === 'ar';
+          } else {
+            try {
+              var visit = window.sessionStorage.getItem('fokak.languageThisVisit');
+              arabic = (visit === 'ar' || visit === 'en' ? visit : window.localStorage.getItem('fokak.language')) === 'ar';
+            } catch (e) {}
+          }
+          if (arabic) {
+            document.documentElement.setAttribute('lang', 'ar');
+            document.documentElement.setAttribute('dir', 'rtl');
+          }
+          var files = arabic
+            ? ['cairo-400-normal-arabic.woff2', 'baloo-bhaijaan-2-800-normal-arabic.woff2']
+            : ['montserrat-variable-normal-latin.woff2', 'baloo-2-800-normal-latin.woff2'];
+          for (var i = 0; i < files.length; i++) {
+            var link = document.createElement('link');
+            link.setAttribute('rel', 'preload');
+            link.setAttribute('as', 'font');
+            link.setAttribute('type', 'font/woff2');
+            link.setAttribute('crossorigin', 'anonymous');
+            link.setAttribute('href', '/fonts/' + files[i]);
+            document.head.appendChild(link);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE "orders" ADD CONSTRAINT "orders_customer_phone_eg_mobile" CHECK ("orders"."customer_phone" ~ '^01[0125][0-9]{8}$');

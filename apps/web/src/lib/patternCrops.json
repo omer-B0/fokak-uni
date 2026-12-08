@@ -1,0 +1,585 @@
+{
+ "artwork": {
+  "width": 858.079,
+  "height": 874.728
+ },
+ "generatedBy": "scripts/choose-pattern-crops.mjs",
+ "crops": {
+  "windows": {
+   "coin": {
+    "teal": [
+     {
+      "x": 278.9,
+      "y": 398.6,
+      "size": 343.2,
+      "score": 0.199,
+      "mix": {
+       "yellow": 0.23,
+       "ink": 0,
+       "purple": 0.4,
+       "coral": 0.26,
+       "teal": 0.1,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 446.2,
+      "y": 485.9,
+      "size": 188.8,
+      "score": 0.192,
+      "mix": {
+       "yellow": 0.23,
+       "ink": 0,
+       "purple": 0.25,
+       "coral": 0.39,
+       "teal": 0.1,
+       "orange": 0.03,
+       "clear": 0
+      }
+     },
+     {
+      "x": 407.6,
+      "y": 465.1,
+      "size": 343.2,
+      "score": 0.182,
+      "mix": {
+       "yellow": 0.29,
+       "ink": 0,
+       "purple": 0.42,
+       "coral": 0.17,
+       "teal": 0.1,
+       "orange": 0.01,
+       "clear": 0
+      }
+     }
+    ],
+    "purple": [
+     {
+      "x": 450.5,
+      "y": 360.1,
+      "size": 257.4,
+      "score": 0.193,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.18,
+       "teal": 0.41,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 400.4,
+      "y": 102.9,
+      "size": 257.4,
+      "score": 0.191,
+      "mix": {
+       "yellow": 0.29,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.42,
+       "teal": 0.18,
+       "orange": 0,
+       "clear": 0
+      }
+     },
+     {
+      "x": 0,
+      "y": 428.7,
+      "size": 188.8,
+      "score": 0.162,
+      "mix": {
+       "yellow": 0.11,
+       "ink": 0.07,
+       "purple": 0.08,
+       "coral": 0.36,
+       "teal": 0.36,
+       "orange": 0.02,
+       "clear": 0
+      }
+     }
+    ],
+    "cream": [
+     {
+      "x": 85.1,
+      "y": 154.2,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0,
+       "purple": 0.24,
+       "coral": 0.21,
+       "teal": 0.23,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 236,
+      "y": 66.4,
+      "size": 343.2,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.23,
+       "ink": 0,
+       "purple": 0.24,
+       "coral": 0.22,
+       "teal": 0.3,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 306.8,
+      "y": 114.3,
+      "size": 188.8,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.09,
+       "ink": 0,
+       "purple": 0.32,
+       "coral": 0.26,
+       "teal": 0.32,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ]
+   },
+   "spark": {
+    "teal": [
+     {
+      "x": 72.9,
+      "y": 218.4,
+      "size": 566.3,
+      "score": 0.196,
+      "mix": {
+       "yellow": 0.29,
+       "ink": 0,
+       "purple": 0.4,
+       "coral": 0.18,
+       "teal": 0.1,
+       "orange": 0.03,
+       "clear": 0
+      }
+     },
+     {
+      "x": 308.9,
+      "y": 392.8,
+      "size": 446.2,
+      "score": 0.163,
+      "mix": {
+       "yellow": 0.28,
+       "ink": 0,
+       "purple": 0.36,
+       "coral": 0.26,
+       "teal": 0.08,
+       "orange": 0.02,
+       "clear": 0
+      }
+     },
+     {
+      "x": 425.5,
+      "y": 463,
+      "size": 257.4,
+      "score": 0.084,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0,
+       "purple": 0.32,
+       "coral": 0.29,
+       "teal": 0.06,
+       "orange": 0.05,
+       "clear": 0
+      }
+     }
+    ],
+    "purple": [
+     {
+      "x": 267.4,
+      "y": 51.4,
+      "size": 566.3,
+      "score": 0.192,
+      "mix": {
+       "yellow": 0.26,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.29,
+       "teal": 0.35,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 171.6,
+      "y": 66.4,
+      "size": 343.2,
+      "score": 0.18,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.18,
+       "teal": 0.42,
+       "orange": 0,
+       "clear": 0
+      }
+     },
+     {
+      "x": 446.2,
+      "y": 85.7,
+      "size": 188.8,
+      "score": 0.151,
+      "mix": {
+       "yellow": 0.31,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.37,
+       "teal": 0.22,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ],
+    "cream": [
+     {
+      "x": 97.2,
+      "y": 25.7,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.16,
+       "ink": 0,
+       "purple": 0.34,
+       "coral": 0.2,
+       "teal": 0.29,
+       "orange": 0,
+       "clear": 0
+      }
+     },
+     {
+      "x": 194.5,
+      "y": 244.1,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.1,
+       "ink": 0,
+       "purple": 0.37,
+       "coral": 0.29,
+       "teal": 0.22,
+       "orange": 0.02,
+       "clear": 0
+      }
+     },
+     {
+      "x": 250.3,
+      "y": 77.2,
+      "size": 257.4,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.13,
+       "ink": 0,
+       "purple": 0.26,
+       "coral": 0.21,
+       "teal": 0.41,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ]
+   },
+   "smiley": {
+    "teal": [
+     {
+      "x": 300.3,
+      "y": 420.8,
+      "size": 343.2,
+      "score": 0.193,
+      "mix": {
+       "yellow": 0.27,
+       "ink": 0,
+       "purple": 0.36,
+       "coral": 0.25,
+       "teal": 0.1,
+       "orange": 0.02,
+       "clear": 0
+      }
+     },
+     {
+      "x": 446.2,
+      "y": 485.9,
+      "size": 188.8,
+      "score": 0.158,
+      "mix": {
+       "yellow": 0.22,
+       "ink": 0,
+       "purple": 0.23,
+       "coral": 0.41,
+       "teal": 0.11,
+       "orange": 0.03,
+       "clear": 0
+      }
+     },
+     {
+      "x": 193.1,
+      "y": 310,
+      "size": 343.2,
+      "score": 0.059,
+      "mix": {
+       "yellow": 0.26,
+       "ink": 0,
+       "purple": 0.45,
+       "coral": 0.16,
+       "teal": 0.11,
+       "orange": 0.02,
+       "clear": 0
+      }
+     }
+    ],
+    "purple": [
+     {
+      "x": 375.4,
+      "y": 154.3,
+      "size": 257.4,
+      "score": 0.197,
+      "mix": {
+       "yellow": 0.18,
+       "ink": 0,
+       "purple": 0.1,
+       "coral": 0.41,
+       "teal": 0.3,
+       "orange": 0,
+       "clear": 0
+      }
+     },
+     {
+      "x": 0,
+      "y": 428.7,
+      "size": 188.8,
+      "score": 0.18,
+      "mix": {
+       "yellow": 0.1,
+       "ink": 0.08,
+       "purple": 0.09,
+       "coral": 0.33,
+       "teal": 0.38,
+       "orange": 0.02,
+       "clear": 0
+      }
+     },
+     {
+      "x": 450.5,
+      "y": 308.7,
+      "size": 257.4,
+      "score": 0.164,
+      "mix": {
+       "yellow": 0.26,
+       "ink": 0,
+       "purple": 0.09,
+       "coral": 0.23,
+       "teal": 0.42,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ],
+    "cream": [
+     {
+      "x": 0,
+      "y": 167,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0.02,
+       "purple": 0.2,
+       "coral": 0.21,
+       "teal": 0.26,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 218.8,
+      "y": 51.4,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.3,
+       "ink": 0.02,
+       "purple": 0.25,
+       "coral": 0.21,
+       "teal": 0.22,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 250.3,
+      "y": 154.3,
+      "size": 257.4,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.11,
+       "ink": 0,
+       "purple": 0.32,
+       "coral": 0.2,
+       "teal": 0.37,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ]
+   }
+  },
+  "hero": {
+   "coin": [
+    {
+     "x": 205.9,
+     "y": 142.8,
+     "size": 446.2,
+     "score": 0.4,
+     "mix": {
+      "yellow": 0.2,
+      "ink": 0,
+      "purple": 0.31,
+      "coral": 0.25,
+      "teal": 0.23,
+      "orange": 0,
+      "clear": 0
+     }
+    },
+    {
+     "x": 275.3,
+     "y": 102.9,
+     "size": 257.4,
+     "score": 0.4,
+     "mix": {
+      "yellow": 0.17,
+      "ink": 0,
+      "purple": 0.23,
+      "coral": 0.25,
+      "teal": 0.35,
+      "orange": 0,
+      "clear": 0
+     }
+    },
+    {
+     "x": 300.3,
+     "y": 354.3,
+     "size": 343.2,
+     "score": 0.4,
+     "mix": {
+      "yellow": 0.16,
+      "ink": 0,
+      "purple": 0.38,
+      "coral": 0.23,
+      "teal": 0.22,
+      "orange": 0.01,
+      "clear": 0
+     }
+    }
+   ],
+   "logo": {
+    "en": [
+     {
+      "x": 0,
+      "y": 125.4,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.25,
+       "ink": 0.01,
+       "purple": 0.21,
+       "coral": 0.22,
+       "teal": 0.3,
+       "orange": 0.01,
+       "clear": 0
+      }
+     },
+     {
+      "x": 36.5,
+      "y": 292.6,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.28,
+       "ink": 0.01,
+       "purple": 0.23,
+       "coral": 0.23,
+       "teal": 0.23,
+       "orange": 0.02,
+       "clear": 0
+      }
+     },
+     {
+      "x": 236,
+      "y": 189.2,
+      "size": 343.2,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.1,
+       "ink": 0,
+       "purple": 0.25,
+       "coral": 0.29,
+       "teal": 0.35,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ],
+    "ar": [
+     {
+      "x": 0,
+      "y": 159,
+      "size": 566.3,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.24,
+       "ink": 0,
+       "purple": 0.2,
+       "coral": 0.28,
+       "teal": 0.27,
+       "orange": 0,
+       "clear": 0
+      }
+     },
+     {
+      "x": 0,
+      "y": 371.9,
+      "size": 446.2,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.25,
+       "ink": 0.01,
+       "purple": 0.31,
+       "coral": 0.2,
+       "teal": 0.2,
+       "orange": 0.03,
+       "clear": 0
+      }
+     },
+     {
+      "x": 193.1,
+      "y": 91.3,
+      "size": 343.2,
+      "score": 0.4,
+      "mix": {
+       "yellow": 0.27,
+       "ink": 0,
+       "purple": 0.24,
+       "coral": 0.26,
+       "teal": 0.23,
+       "orange": 0,
+       "clear": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

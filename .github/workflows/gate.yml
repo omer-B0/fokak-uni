@@ -1,0 +1,76 @@
+# Continuous integration: typecheck, lint, test and build on every push to main and every pull request into it.
+#
+# The API tests need a real, migrated and seeded PostgreSQL database, provided here as a service container. Every
+# value in this file is a CI-only throwaway: the database exists only for the length of the run.
+name: Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fokak
+          POSTGRES_PASSWORD: fokak
+          POSTGRES_DB: fokak_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fokak -d fokak_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://fokak:fokak@localhost:5432/fokak_ci
+      SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
+      CORS_ORIGIN: http://localhost:5173
+      ADMIN_OWNER_EMAIL: ci-owner@example.com
+      ADMIN_OWNER_PASSWORD: ci-only-password-not-secret-123
+      VITE_API_URL: http://localhost:3000
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # The seed imports the shared package's built output (dist/), which a fresh checkout does not have.
+      - name: Build the shared package
+        run: npm run build --workspace packages/shared
+
+      - name: Migrate the CI database
+        run: npm run db:migrate
+
+      - name: Seed the CI database
+        run: npm run db:seed
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build

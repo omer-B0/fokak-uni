@@ -1,0 +1,2198 @@
+/* Self-hosted webfonts. Must come before the Tailwind layers: an @import is only valid at the
+ * top of a stylesheet, and the faces need to be declared before anything uses them. */
+@import './fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand palette — the project's design notes §1 / docs/brand.md. Referenced via
+     Tailwind's `fokak-*` color scale (tailwind.config.ts) everywhere a
+     component picks a color; these custom properties exist only for the
+     handful of raw-CSS spots (the focus ring below) that can't reach a
+     Tailwind class. Kept byte-for-byte identical to tailwind.config.ts's
+     `fokak.*` values — a stale copy here previously drifted (cream was
+     still the pre-expansion `#fff5e6`, and teal/orange were missing
+     entirely after the palette grew from five to seven colours). */
+  --color-fokak-yellow: #ffd400;
+  --color-fokak-purple: #471e87;
+  --color-fokak-purple-hover: #3C1A73;
+  --color-fokak-purple-active: #351664;
+  --color-fokak-yellow-deep: #ebc300;
+  --color-fokak-teal: #009d92;
+  --color-fokak-cream: #fdebdb;
+  --color-fokak-navy: #241f3a;
+  --color-fokak-orange: #ff851a;
+  --color-fokak-navy: #241f3a;
+
+  /* Shared easing curves for the mascot rig (components/mascots/) — named
+     so intent reads at the call site instead of a bare cubic-bezier.
+     `--ease-fokak-soft` is a calm, symmetric ease for ambient/resting
+     loops (idle, sitting, walking) — non-linear but unhurried.
+     `--ease-fokak-bounce` overshoots past its own endpoint before
+     settling (control points outside 0–1, the standard "back" easing
+     technique) — used for anything with actual force behind it (a
+     landing, a leap, a celebration pump), so the motion itself carries
+     the anticipation/follow-through instead of relying on extra
+     keyframe stops to fake it. */
+  --ease-fokak-soft: cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-fokak-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Body/UI font — swapped per language (Montserrat/en, Cairo/ar). Montserrat has NO Arabic glyphs, so the
+     Arabic rule below REPLACES the stack rather than prepending to it: Arabic renders exactly as before. */
+  --font-sans: 'Montserrat', sans-serif;
+
+  /* Display font (headings/branding) — a bold rounded stand-in until the
+     real "FOKAK Bold" file is supplied (the project's design notes §1). Every heading
+     references this one variable via the `font-display` Tailwind class, so
+     swapping in the real font later is a one-line change here, not a
+     find-and-replace across components. */
+  --font-display: 'Baloo 2', var(--font-sans);
+
+  /* ONE VOICE (owner, 2026-11-29): in ENGLISH, Baloo 2 is kept for ONE brand moment per page — the landing hero's
+     headline and each page's H1, which use `font-brand` — and Montserrat carries everything else, so `font-display` (on
+     every section heading, product name, card, button and label) now resolves to the body face. Overridden for Arabic
+     below, where both stay Baloo Bhaijaan 2: Arabic is untouched. */
+  --font-brand: 'Baloo 2', var(--font-sans);
+}
+html:not([lang='ar']) {
+  --font-display: var(--font-sans);
+}
+
+html[lang='ar'] {
+  --font-sans: 'Cairo', sans-serif;
+  /* Baloo Bhaijaan 2 is the Arabic-script member of the same rounded-bold
+     Baloo type family as Baloo 2 above — a stylistically matched stand-in
+     until the real Arabic display face is confirmed (the project's design notes §1's open
+     question). */
+  --font-display: 'Baloo Bhaijaan 2', var(--font-sans);
+  --font-brand: 'Baloo Bhaijaan 2', var(--font-sans);
+}
+
+body {
+  @apply bg-fokak-cream text-fokak-purple font-sans;
+}
+
+@layer base {
+  /* One rule covers every interactive element (links, buttons, inputs,
+     selects, custom controls) instead of hand-adding a focus-visible class
+     per component — keyboard focus is always visible, everywhere. */
+  /* TWO-TONE on purpose — do not "simplify" this back to a single colour.
+     The ring used to be a plain purple outline, which was invisible wherever the element sat
+     on purple: keyboard focus in the purple sticky header simply disappeared. That was a real
+     defect before any palette change, and full-bleed colour bands would have spread it to
+     every band. A 2px cream outline with a 4px navy halo beyond it means at least one of the
+     two contrasts >=3:1 against ANY band or the cream page: cream reads on purple/ink/teal/coral,
+     navy reads on cream/yellow/orange. Guarded by styles/__tests__/focusRing.test.ts. */
+  *:focus-visible {
+    outline: 2px solid var(--color-fokak-cream);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px var(--color-fokak-navy);
+    border-radius: 2px;
+  }
+}
+
+/* Box-builder micro-interactions (the project's design notes §1 UX principles): every one
+   of these is under 300ms, and every one is disabled outright — not just
+   shortened — under prefers-reduced-motion, per the same section. */
+@keyframes fokak-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fokak-shrink {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fokak-pip-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fokak-celebrate {
+  0% {
+    transform: scale(0.92) translateY(6px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-fokak-bump {
+  animation: fokak-bump 220ms ease-out;
+}
+
+.animate-fokak-shrink {
+  animation: fokak-shrink 220ms ease-out;
+}
+
+/* BUILD A BOX, TOUCH FEEDBACK (2026-09-28). A phone has no hover, so picking a piece used to give no
+   feedback at all beyond a digit changing. Each time a piece goes IN, a ring bursts off the card: it is
+   a separate decorative element re-keyed on the count, so replaying it never remounts anything a
+   finger or a screen reader is on. Off under reduced motion (the list above), where the card's
+   selected colour is the whole of the feedback. */
+@keyframes fokak-press-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.18);
+  }
+}
+
+.animate-fokak-press-ring {
+  animation: fokak-press-ring 320ms ease-out forwards;
+}
+
+.animate-fokak-pip-pop {
+  animation: fokak-pip-pop 220ms ease-out;
+}
+
+.animate-fokak-celebrate {
+  animation: fokak-celebrate 260ms ease-out;
+}
+
+/* One-shot "reaction" pop — added-to-cart confirmations, the hover badge
+   on a catalog card. Same 300ms cap as the box-builder set above. */
+@keyframes fokak-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-fokak-pop {
+  animation: fokak-pop 220ms ease-out;
+}
+
+/* Ambient idle blink on the Smiley motif (Smiley.tsx's `blink` prop) — a
+   decorative, unknown-duration loop, not a reaction to a state change, so
+   it's the same category as a bouncing loading mascot rather than the
+   box-slot micro-interactions above: allowed to loop, but still disabled
+   outright (not just shortened) under reduced motion below. */
+@keyframes fokak-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.1);
+  }
+}
+
+.animate-fokak-blink {
+  animation: fokak-blink 4.5s ease-in-out infinite;
+}
+
+/* Header CoinLogo (Layout.tsx) — a slow, ambient, unknown-duration loop
+   (the same category as fokak-blink above), not a reaction to a state
+   change, so it's likewise allowed to loop but still fully disabled below
+   under reduced motion. rotateY 0->180->360 with a hold at each face so
+   the flip itself reads as a distinct "flip," not a constant spin. */
+@keyframes fokak-coin-flip {
+  0%,
+  40% {
+    transform: rotateY(0deg);
+  }
+  50%,
+  90% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+.animate-fokak-coin-flip {
+  animation: fokak-coin-flip 6s linear infinite;
+}
+
+/* ---------------------------------------------------------------------
+   Mascot pose animations (components/mascots/) — every keyframe here
+   animates only `transform` (or, for the play-fight z-index swap below,
+   an integer-stepped `z-index`), so it's GPU-composited and needs no JS
+   per frame; that's what keeps it smooth on a mid-range phone. Each
+   class is paired with an element that also carries a static inline
+   `transform` (poses.ts's `partStyle`) equal to this keyframe's own
+   0%/100% frame, so switching the animation off (the reduced-motion
+   block at the end of this section) leaves that same representative
+   pose on screen instead of snapping to a blank neutral stance.
+
+   Every limb is now ONE rigged part (armLeft/armRight/legLeft/legRight —
+   see rig.ts and parts.tsx's RubberLimb), not the old upper+lower elbow/
+   knee pair, so there's one keyframe per limb instead of two. Timing
+   functions come from `--ease-fokak-bounce`/`--ease-fokak-soft` (defined
+   in :root above) rather than a flat `ease-in-out` everywhere: bounce's
+   built-in overshoot is what gives a landing or a celebration pump its
+   follow-through without extra keyframe stops, and every part on a given
+   pose shares the same duration but a slightly different `animation-
+   delay` (poses.ts's `PART_LAG` — arms trail the torso, legs trail a
+   little more, accessories trail most of all), which is what makes the
+   limbs read as catching up to the body instead of moving in lockstep
+   with it (classic overlapping action).
+   ------------------------------------------------------------------- */
+
+/* Idle — breathing (a slow, purely vertical scale — no bob, no arm-sync
+   translate; a real ground-anchored "chest rising" via `root`'s own
+   ground-pivot `PART_ORIGIN`, not a position bounce), an occasional
+   blink, and a slight arm sway that deliberately does NOT share
+   breathing's own period.
+   `head`/`cap` are SVG children of `root`, so `root`'s own scale already
+   applies to them once for free before either draws a single pixel of
+   its own — giving them this SAME 3% keyframe again would compound to
+   a ~6% stretch and read as a stretched, pointy head, not a follow-
+   through. `fokak-mascot-idle-follow` is deliberately a much smaller
+   top-up (~1%) layered on top of that inherited motion, delayed via
+   `poses.ts`'s `PART_LAG`, so the combined effect trails the body by a
+   beat without doubling its amplitude. */
+@keyframes fokak-mascot-idle-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(0.99, 1.03);
+  }
+}
+.animate-fokak-mascot-idle-breathe {
+  animation: fokak-mascot-idle-breathe 2s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-idle-follow {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(0.997, 1.01);
+  }
+}
+.animate-fokak-mascot-idle-head-breathe {
+  animation: fokak-mascot-idle-follow 2s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-idle-cap-breathe {
+  animation: fokak-mascot-idle-follow 2s var(--ease-fokak-soft) infinite;
+}
+
+/* A brief close-and-open near the end of an otherwise-long open period —
+   ~5.2s total, a deliberately non-round duration so a blink doesn't read
+   as a metronomic tick. Scales the whole `eyes` part flat (its own
+   fill-box origin, `PART_ORIGIN.eyes`, is already centred), which closes
+   both eyes together the way a real blink does. */
+@keyframes fokak-mascot-idle-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.06);
+  }
+}
+.animate-fokak-mascot-idle-blink {
+  animation: fokak-mascot-idle-blink 5.2s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-idle-arm-l {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+.animate-fokak-mascot-idle-arm-l {
+  animation: fokak-mascot-idle-arm-l 3.4s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-idle-arm-r {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.animate-fokak-mascot-idle-arm-r {
+  animation: fokak-mascot-idle-arm-r 3.4s var(--ease-fokak-soft) infinite;
+}
+
+/* Team Cookie vs Team Brownie section — the two sides deliberately run
+   at different speeds on the SAME breathe/follow/blink/arm-sway curve
+   shapes as plain idle, so "their difference in energy is the point"
+   comes entirely from timing, not a different motion shape. Cookie:
+   faster and livelier than the plain idle default (2s breathe -> 1.4s,
+   3.4s arm sway -> 2s, 5.2s blink -> 3s). */
+.animate-fokak-mascot-team-cookie-breathe {
+  animation: fokak-mascot-idle-breathe 1.4s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-cookie-head-breathe {
+  animation: fokak-mascot-idle-follow 1.4s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-cookie-cap-breathe {
+  animation: fokak-mascot-idle-follow 1.4s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-cookie-blink {
+  animation: fokak-mascot-idle-blink 3s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-cookie-arm-l {
+  animation: fokak-mascot-idle-arm-l 2s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-cookie-arm-r {
+  animation: fokak-mascot-idle-arm-r 2s var(--ease-fokak-soft) infinite;
+}
+
+/* Brownie's side of the same section — slower and heavier than plain
+   idle (2s breathe -> 3.2s, 5.2s blink -> 7s), and no arm-sway class at
+   all (no `armLeft`/`armRight` entry in poses.ts) for "minimal
+   movement". */
+.animate-fokak-mascot-team-brownie-breathe {
+  animation: fokak-mascot-idle-breathe 3.2s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-brownie-head-breathe {
+  animation: fokak-mascot-idle-follow 3.2s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-brownie-cap-breathe {
+  animation: fokak-mascot-idle-follow 3.2s var(--ease-fokak-soft) infinite;
+}
+.animate-fokak-mascot-team-brownie-blink {
+  animation: fokak-mascot-idle-blink 7s var(--ease-fokak-soft) infinite;
+}
+
+/* Running — squash at ground contact (0%/100%), stretch at the peak of
+   the stride (50%) — the reverse of what used to be here, which squashed
+   at the peak and left contact neutral. Legs swing opposite-phase, arms
+   pump opposite the same-side leg. */
+@keyframes fokak-mascot-run-root {
+  0%,
+  100% {
+    transform: translateY(-2px) rotate(-4deg) scale(1.05, 0.95);
+  }
+  50% {
+    transform: translateY(-9px) rotate(4deg) scale(0.94, 1.07);
+  }
+}
+.animate-fokak-mascot-run-root {
+  animation: fokak-mascot-run-root 0.6s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-run-leg-l {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+  50% {
+    transform: rotate(-38deg);
+  }
+}
+.animate-fokak-mascot-run-leg-l {
+  animation: fokak-mascot-run-leg-l 0.6s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-run-leg-r {
+  0%,
+  100% {
+    transform: rotate(-38deg);
+  }
+  50% {
+    transform: rotate(38deg);
+  }
+}
+.animate-fokak-mascot-run-leg-r {
+  animation: fokak-mascot-run-leg-r 0.6s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-run-arm-l {
+  0%,
+  100% {
+    transform: rotate(-34deg);
+  }
+  50% {
+    transform: rotate(34deg);
+  }
+}
+.animate-fokak-mascot-run-arm-l {
+  animation: fokak-mascot-run-arm-l 0.6s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-run-arm-r {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  50% {
+    transform: rotate(-34deg);
+  }
+}
+.animate-fokak-mascot-run-arm-r {
+  animation: fokak-mascot-run-arm-r 0.6s var(--ease-fokak-bounce) infinite;
+}
+
+/* The "slight rotation and perspective when turning" requirement — a
+   real 3D rotateY, applied to the <svg> element itself (not a nested
+   <g>; 3D transforms nested inside SVG groups are inconsistently
+   supported across browsers, but the svg element itself takes CSS 3D
+   transforms reliably), inside a perspective wrapper, same technique as
+   CoinLogo's flip. Used by the running pose. */
+@keyframes fokak-mascot-turn {
+  0%,
+  100% {
+    transform: rotateY(6deg);
+  }
+  50% {
+    transform: rotateY(-6deg);
+  }
+}
+.animate-fokak-mascot-turn {
+  animation: fokak-mascot-turn 1.2s var(--ease-fokak-soft) infinite;
+}
+
+/* Sitting — the limbs themselves are a static pose (poses.ts sets no
+   animationClass on them), just a gentle breathing loop on the root. */
+@keyframes fokak-mascot-sit-root {
+  0%,
+  100% {
+    transform: translateY(16px) scale(1, 1);
+  }
+  50% {
+    transform: translateY(13px) scale(0.99, 1.01);
+  }
+}
+.animate-fokak-mascot-sit-root {
+  animation: fokak-mascot-sit-root 3s var(--ease-fokak-soft) infinite;
+}
+
+/* Celebrating — both arms pumped up and out. `--ease-fokak-bounce`'s
+   overshoot does most of the "hooray" energy on its own, but the root
+   and arms also get an explicit anticipation dip (10%, a small downward
+   crouch before the big rise) and a settle frame (75%, easing back from
+   the overshoot) rather than a plain two-point bounce — the difference
+   between "pumping a fist" and "a spring oscillating." */
+@keyframes fokak-mascot-celebrate-arm-l {
+  /* Arms go WIDE and up — roughly the shape of someone opening up for a hug
+     — not straight overhead.
+
+     The sign is the whole fix. A limb tip sits at (-L*sin(theta),
+     L*cos(theta)) from its shoulder, so for the LEFT arm a NEGATIVE angle
+     drives the hand inward across the body: the old -168deg put the hand at
+     about x+9 from a shoulder on the character's own left side, which is
+     why both hands ended up clasped in front of the chest instead of thrown
+     open. +130deg sends it out and up instead, to roughly (x-34, y-28). */
+  0%,
+  100% {
+    transform: rotate(130deg);
+  }
+  10% {
+    transform: rotate(112deg);
+  }
+  50% {
+    transform: rotate(148deg);
+  }
+  75% {
+    transform: rotate(134deg);
+  }
+}
+@keyframes fokak-mascot-celebrate-arm-r {
+  /* Mirror of arm-l — see its note on why the sign flipped. */
+  0%,
+  100% {
+    transform: rotate(-130deg);
+  }
+  10% {
+    transform: rotate(-112deg);
+  }
+  50% {
+    transform: rotate(-148deg);
+  }
+  75% {
+    transform: rotate(-134deg);
+  }
+}
+
+.animate-fokak-mascot-celebrate-arm-l {
+  animation: fokak-mascot-celebrate-arm-l 0.7s var(--ease-fokak-bounce) infinite;
+}
+.animate-fokak-mascot-celebrate-arm-r {
+  animation: fokak-mascot-celebrate-arm-r 0.7s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-celebrate-head {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+.animate-fokak-mascot-celebrate-head {
+  animation: fokak-mascot-celebrate-head 0.7s var(--ease-fokak-bounce) infinite;
+}
+
+/* Walking — the calmer, slower sibling of running: smaller swing, no
+   forward lean, the soft ease instead of the bounce. */
+@keyframes fokak-mascot-walk-root {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2deg) scale(0.99, 1.01);
+  }
+}
+.animate-fokak-mascot-walk-root {
+  animation: fokak-mascot-walk-root 1s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-walk-leg-l {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+.animate-fokak-mascot-walk-leg-l {
+  animation: fokak-mascot-walk-leg-l 1s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-walk-leg-r {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+.animate-fokak-mascot-walk-leg-r {
+  animation: fokak-mascot-walk-leg-r 1s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-walk-arm-l {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+.animate-fokak-mascot-walk-arm-l {
+  animation: fokak-mascot-walk-arm-l 1s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-walk-arm-r {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+.animate-fokak-mascot-walk-arm-r {
+  animation: fokak-mascot-walk-arm-r 1s var(--ease-fokak-soft) infinite;
+}
+
+/* Jumping — a two-footed vertical leap with a real anticipation crouch
+   (12%, deeper squash than rest, a beat before liftoff) and a landing
+   overshoot (88%, deeper squash than rest, settling back to the resting
+   frame) bracketing the airborne stretch at the peak (50%). */
+@keyframes fokak-mascot-jump-root {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1.05, 0.95);
+  }
+  12% {
+    transform: translateY(4px) scale(1.14, 0.86);
+  }
+  50% {
+    transform: translateY(-30px) scale(0.93, 1.1);
+  }
+  88% {
+    transform: translateY(3px) scale(1.12, 0.88);
+  }
+}
+.animate-fokak-mascot-jump-root {
+  animation: fokak-mascot-jump-root 1.1s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-jump-leg-l {
+  0%,
+  100% {
+    transform: rotate(10deg);
+  }
+  12% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(62deg);
+  }
+}
+.animate-fokak-mascot-jump-leg-l {
+  animation: fokak-mascot-jump-leg-l 1.1s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-jump-leg-r {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  12% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(-62deg);
+  }
+}
+.animate-fokak-mascot-jump-leg-r {
+  animation: fokak-mascot-jump-leg-r 1.1s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-jump-arm-l {
+  0%,
+  100% {
+    transform: rotate(10deg);
+  }
+  12% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-150deg);
+  }
+}
+.animate-fokak-mascot-jump-arm-l {
+  animation: fokak-mascot-jump-arm-l 1.1s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-jump-arm-r {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  12% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(150deg);
+  }
+}
+.animate-fokak-mascot-jump-arm-r {
+  animation: fokak-mascot-jump-arm-r 1.1s var(--ease-fokak-bounce) infinite;
+}
+
+/* Juggling — small alternating toss motions in the arms; the actual
+   flying chips are separate decorative elements each mascot component
+   renders only for this pose (not part of the rig itself), reusing this
+   same arc keyframe staggered by animation-delay so a 3-chip cascade
+   reads as a juggling pattern rather than three chips bouncing in sync. */
+@keyframes fokak-mascot-juggle-arm-l {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+.animate-fokak-mascot-juggle-arm-l {
+  animation: fokak-mascot-juggle-arm-l 0.7s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-juggle-arm-r {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.animate-fokak-mascot-juggle-arm-r {
+  animation: fokak-mascot-juggle-arm-r 0.7s var(--ease-fokak-soft) infinite;
+}
+
+@keyframes fokak-mascot-juggle-chip {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(0px, -52px) scale(0.9);
+  }
+}
+.animate-fokak-mascot-juggle-chip {
+  animation: fokak-mascot-juggle-chip 0.7s var(--ease-fokak-bounce) infinite;
+}
+
+/* Tug-of-war — two characters pulling against each other over a shared
+   object (TugOfWarScene.tsx), one arm gripping and pulling, the other
+   bracing; `tugofwar-object` is the shared prize's own small
+   back-and-forth jitter, phase-matched to both characters' pulls. */
+@keyframes fokak-mascot-tugofwar-root {
+  0%,
+  100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  40% {
+    transform: translateX(-10px) rotate(-4deg);
+  }
+  70% {
+    transform: translateX(6px) rotate(3deg);
+  }
+}
+.animate-fokak-mascot-tugofwar-root {
+  animation: fokak-mascot-tugofwar-root 1.3s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-tugofwar-arm-grip {
+  0%,
+  100% {
+    transform: rotate(48deg);
+  }
+  40% {
+    transform: rotate(68deg);
+  }
+  70% {
+    transform: rotate(38deg);
+  }
+}
+.animate-fokak-mascot-tugofwar-arm-grip {
+  animation: fokak-mascot-tugofwar-arm-grip 1.3s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-tugofwar-leg-l {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(-18deg);
+  }
+}
+.animate-fokak-mascot-tugofwar-leg-l {
+  animation: fokak-mascot-tugofwar-leg-l 1.3s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-tugofwar-leg-r {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  40% {
+    transform: rotate(18deg);
+  }
+}
+.animate-fokak-mascot-tugofwar-leg-r {
+  animation: fokak-mascot-tugofwar-leg-r 1.3s var(--ease-fokak-bounce) infinite;
+}
+
+@keyframes fokak-mascot-tugofwar-object {
+  0%,
+  100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  40% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  70% {
+    transform: translateX(4px) rotate(2deg);
+  }
+}
+.animate-fokak-mascot-tugofwar-object {
+  animation: fokak-mascot-tugofwar-object 1.3s var(--ease-fokak-bounce) infinite;
+}
+
+/* The catalog hero's ambient background runners (HeroAmbientScene.tsx /
+   SectionAmbientRunners.tsx) — a full sweep across the section's width on
+   a `vw`-based `translateX` (GPU-composited, no per-frame JS). Left at a
+   deliberate `linear` timing-function: this is a constant ground-speed
+   run cycle (like a 2D game sprite), so the *legs and arms* carry the
+   eased, bouncy stride while the whole character crosses the screen at
+   one steady pace — easing the cross-screen sweep itself would make the
+   runner visibly speed up and slow down mid-stride, which reads as
+   broken, not lifelike. Three variants at different speeds/directions so
+   three runners don't read as one runner tripled. */
+@keyframes fokak-mascot-hero-run-a {
+  0% {
+    transform: translateX(-15vw);
+  }
+  100% {
+    transform: translateX(115vw);
+  }
+}
+.animate-fokak-mascot-hero-run-a {
+  animation: fokak-mascot-hero-run-a 16s linear infinite;
+}
+
+@keyframes fokak-mascot-hero-run-b {
+  0% {
+    transform: translateX(115vw) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-15vw) scaleX(-1);
+  }
+}
+.animate-fokak-mascot-hero-run-b {
+  animation: fokak-mascot-hero-run-b 21s linear infinite;
+}
+
+@keyframes fokak-mascot-hero-run-c {
+  0% {
+    transform: translateX(-15vw);
+  }
+  100% {
+    transform: translateX(115vw);
+  }
+}
+.animate-fokak-mascot-hero-run-c {
+  animation: fokak-mascot-hero-run-c 12s linear infinite;
+}
+
+/* A shrug — "there's nothing here". Arms out to the sides and a little below
+   horizontal, rocking gently, with the body settling on its own slower
+   period so the two don't move as one rigid unit.
+
+   This replaces `sitting` in the app's empty states. That pose splays the
+   legs +-78deg with the body dropped, which on a character with no visible
+   chair under it read as a stretch rather than as sitting — and a stretch
+   says nothing about an empty cart either way. A shrug is the one gesture
+   that actually means what the surrounding copy means. */
+@keyframes fokak-mascot-shrug-arm-l {
+  0%,
+  100% {
+    transform: rotate(78deg);
+  }
+  50% {
+    transform: rotate(88deg);
+  }
+}
+.animate-fokak-mascot-shrug-arm-l {
+  animation: fokak-mascot-shrug-arm-l 2.8s ease-in-out infinite;
+}
+
+@keyframes fokak-mascot-shrug-arm-r {
+  0%,
+  100% {
+    transform: rotate(-78deg);
+  }
+  50% {
+    transform: rotate(-88deg);
+  }
+}
+.animate-fokak-mascot-shrug-arm-r {
+  animation: fokak-mascot-shrug-arm-r 2.8s ease-in-out infinite;
+}
+
+@keyframes fokak-mascot-shrug-root {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.animate-fokak-mascot-shrug-root {
+  animation: fokak-mascot-shrug-root 3.6s ease-in-out infinite;
+}
+
+/* A slow barber-pole crawl across the score bar's fill
+   (components/ui/TeamScoreboard.tsx). The bar was a flat block of colour
+   with a thin ring, which is why it read as a loading indicator rather than
+   as a live contest — this is the cheapest thing that makes it look like
+   something in motion rather than a static measurement.
+
+   Animating background-position rather than transform, because the stripes
+   are a repeating-linear-gradient on the fill itself: a transform would
+   move the fill's own edge and break the width the score is actually
+   expressing. */
+@keyframes fokak-score-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28px 0;
+  }
+}
+.animate-fokak-score-stripes {
+  animation: fokak-score-stripes 1.1s linear infinite;
+}
+
+/* Route transitions (components/layout/RouteTransition.tsx, lib/transitions.ts). Each starts fully covering and
+   REVEALS a page that is already rendered and interactive beneath it; nothing waits on them. Reduced motion removes
+   every one outright (the block below hides them, and the component doesn't render them).
+
+   The iris animates a registered custom property (the hole's radius) inside a mask, so it repaints one layer per
+   frame rather than running purely on the compositor: a scaled mask would be rasterised once and blur badly at the
+   40-90x scales a hole that small needs. Where @property is unsupported the radius cannot interpolate, so the iris
+   degrades to a cover that disappears halfway through (and the 800ms safety net removes it regardless). */
+@property --fokak-iris-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fokak-iris {
+  from {
+    --fokak-iris-r: 0px;
+  }
+  to {
+    --fokak-iris-r: 78vmax;
+  }
+}
+/* The pattern (set inline as --pattern-url, lib/pattern.ts), a coin rim (cream, then ink) round the hole, and the
+   hole itself cut by the mask. The rim's width grows from zero with the radius: at radius 0 a full-width rim was a
+   visible dot, which showed through the intro's letters before the iris opened. Yellow underneath, so a pattern still loading shows the brand colour, never the page. */
+.fokak-iris {
+  background-color: #ffd400;
+  background-image:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent var(--fokak-iris-r),
+      #fdebdb var(--fokak-iris-r),
+      #fdebdb calc(var(--fokak-iris-r) + min(8px, var(--fokak-iris-r))),
+      #471e87 calc(var(--fokak-iris-r) + min(8px, var(--fokak-iris-r))),
+      #471e87 calc(var(--fokak-iris-r) + min(20px, var(--fokak-iris-r) * 2.5)),
+      transparent calc(var(--fokak-iris-r) + min(20px, var(--fokak-iris-r) * 2.5))
+    ),
+    var(--pattern-url);
+  background-size: 100% 100%, cover;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--fokak-iris-r), #fff calc(var(--fokak-iris-r) + 0.5px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--fokak-iris-r), #fff calc(var(--fokak-iris-r) + 0.5px));
+}
+.animate-fokak-iris {
+  animation: fokak-iris 380ms cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+
+/* Slats: five bars, each sliding off the way its neighbour doesn't, a beat apart. Transform only. */
+@keyframes fokak-slat-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-102%);
+  }
+}
+@keyframes fokak-slat-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(102%);
+  }
+}
+.animate-fokak-slat-left {
+  animation: fokak-slat-left 240ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+}
+.animate-fokak-slat-right {
+  animation: fokak-slat-right 240ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+}
+
+/* The intro (once per session, first arrival): the lettering on purple (a beat), the dive into it until the pattern
+   inside fills the screen, then the iris out of the pattern. 560ms in all (lib/transitions.ts's INTRO). The dive
+   scales the two lettering layers on the compositor; --dive-scale is set inline from the viewport's geometry. */
+@keyframes fokak-intro-dive {
+  /* Never below 1: the lettering layers are the cover, and a smaller layer would show the pattern at the edges. */
+  0% {
+    transform: scale(1);
+  }
+  19.6% {
+    transform: scale(1.05);
+  }
+  66% {
+    transform: scale(var(--dive-scale));
+  }
+  100% {
+    transform: scale(var(--dive-scale));
+  }
+}
+@keyframes fokak-intro-pattern {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.3);
+  }
+}
+.animate-fokak-intro-dive {
+  animation: fokak-intro-dive 560ms cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+/* The pattern behind the lettering: grows gently while the letters grow ~40x (so the screen fills with the whole
+   picture, not one magnified blob), then the iris opens in it. */
+.animate-fokak-intro-backdrop {
+  animation:
+    fokak-intro-pattern 370ms cubic-bezier(0.6, 0, 0.4, 1) forwards,
+    fokak-iris 230ms cubic-bezier(0.55, 0, 0.35, 1) 330ms forwards;
+}
+
+/* The checkout -> confirmation bloom: a purple ring that sweeps outward from the Place Order button and
+   fades, 450ms, once per order. A ring rather than a disc so no content is ever fully hidden. */
+@keyframes fokak-bloom {
+  from {
+    transform: scale(0.02);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.animate-fokak-bloom {
+  animation: fokak-bloom 450ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fokak-iris,
+  .animate-fokak-slat-left,
+  .animate-fokak-slat-right,
+  .animate-fokak-intro-dive,
+  .animate-fokak-intro-backdrop,
+  [data-route-transition],
+  [data-route-intro],
+  .animate-fokak-bloom {
+    /* `animation: none` alone would leave a full-screen overlay stuck on the page. */
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fokak-press-ring,
+  .animate-fokak-bump,
+  .animate-fokak-shrink,
+  .animate-fokak-pip-pop,
+  .animate-fokak-celebrate,
+  .animate-fokak-pop,
+  .animate-fokak-score-stripes,
+  .animate-fokak-blink,
+  .animate-fokak-coin-flip,
+  .animate-fokak-mascot-celebrate-arm-l,
+  .animate-fokak-mascot-celebrate-arm-r,
+  .animate-fokak-mascot-celebrate-head,
+  .animate-fokak-mascot-hero-run-a,
+  .animate-fokak-mascot-hero-run-b,
+  .animate-fokak-mascot-hero-run-c,
+  .animate-fokak-mascot-idle-arm-l,
+  .animate-fokak-mascot-idle-arm-r,
+  .animate-fokak-mascot-idle-blink,
+  .animate-fokak-mascot-idle-breathe,
+  .animate-fokak-mascot-idle-cap-breathe,
+  .animate-fokak-mascot-idle-head-breathe,
+  .animate-fokak-mascot-juggle-arm-l,
+  .animate-fokak-mascot-juggle-arm-r,
+  .animate-fokak-mascot-juggle-chip,
+  .animate-fokak-mascot-jump-arm-l,
+  .animate-fokak-mascot-jump-arm-r,
+  .animate-fokak-mascot-jump-leg-l,
+  .animate-fokak-mascot-jump-leg-r,
+  .animate-fokak-mascot-jump-root,
+  .animate-fokak-mascot-run-arm-l,
+  .animate-fokak-mascot-run-arm-r,
+  .animate-fokak-mascot-run-leg-l,
+  .animate-fokak-mascot-run-leg-r,
+  .animate-fokak-mascot-run-root,
+  .animate-fokak-mascot-sit-root,
+  .animate-fokak-mascot-team-brownie-breathe,
+  .animate-fokak-mascot-team-brownie-cap-breathe,
+  .animate-fokak-mascot-team-brownie-head-breathe,
+  .animate-fokak-mascot-team-brownie-blink,
+  .animate-fokak-mascot-team-cookie-arm-l,
+  .animate-fokak-mascot-team-cookie-arm-r,
+  .animate-fokak-mascot-team-cookie-breathe,
+  .animate-fokak-mascot-team-cookie-cap-breathe,
+  .animate-fokak-mascot-team-cookie-head-breathe,
+  .animate-fokak-mascot-team-cookie-blink,
+  .animate-fokak-mascot-tugofwar-arm-grip,
+  .animate-fokak-mascot-tugofwar-leg-l,
+  .animate-fokak-mascot-tugofwar-leg-r,
+  .animate-fokak-mascot-tugofwar-object,
+  .animate-fokak-mascot-tugofwar-root,
+  .animate-fokak-mascot-shrug-arm-l,
+  .animate-fokak-mascot-shrug-arm-r,
+  .animate-fokak-mascot-shrug-root,
+  .animate-fokak-mascot-turn,
+  .animate-fokak-mascot-walk-arm-l,
+  .animate-fokak-mascot-walk-arm-r,
+  .animate-fokak-mascot-walk-leg-l,
+  .animate-fokak-mascot-walk-leg-r,
+  .animate-fokak-mascot-walk-root {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   The catalog's "cut" rhythm (lib/rhythm.ts): each band's top edge is a diagonal that overlaps the
+   band above. Everything is driven by custom properties the Band sets inline, so the shapes come
+   from a fixed table and never change between loads.
+   --amp / --next-amp are vw, --pad-b is rem, --y0 / --y1 are the polygon's left / right top edge.
+   Under RTL the polygon is mirrored, so the diagonal (and the heading tilt, via --flip) lean the
+   same way relative to the reading direction.
+   ------------------------------------------------------------------------------------------ */
+:root {
+  --flip: 1;
+}
+
+/* THE SECTION SCROLL MARGIN (2026-10-23): the header's height, plus the menu's sticky category row where there is
+   one. `--header-h` is overwritten with the MEASURED header height by Layout.tsx; these two are the same values for
+   the first paint (the logo is h-11 below `sm`, h-14 from it, inside py-3, plus the 2px purple rule under the bar since
+   2026-11-26). `--catnav-h` is set on the menu only
+   (CatalogPage.tsx). Was a hard-coded 64px (`scroll-mt-16`), which landed every section 4px under the 68px phone
+   header and 16px under the 80px desktop one. */
+:root {
+  --header-h: 70px;
+}
+@media (min-width: 640px) {
+  :root {
+    --header-h: 82px;
+  }
+}
+.scroll-mt-header {
+  scroll-margin-top: calc(var(--header-h) + var(--catnav-h, 0px));
+}
+[dir='rtl'] {
+  --flip: -1;
+}
+.band-cut {
+  margin-top: calc(var(--amp) * -1vw);
+  padding-top: calc(var(--amp) * 1vw + 2.5rem + var(--extra-top, 0) * 1rem);
+  padding-bottom: calc(var(--next-amp) * 1vw + var(--pad-b) * 1rem);
+  clip-path: polygon(0 var(--y0), 100% var(--y1), 100% 100%, 0 100%);
+}
+[dir='rtl'] .band-cut {
+  clip-path: polygon(0 var(--y1), 100% var(--y0), 100% 100%, 0 100%);
+}
+/* A giant, tilted, tightly set heading. Arabic is joined script: negative letter-spacing breaks its
+   joins and there is no upper case, so both are switched off there. */
+.band-heading {
+  width: max-content;
+  max-width: 100%;
+  font-size: clamp(3.5rem, 9vw, 9.25rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  transform: rotate(calc(var(--tilt) * var(--flip) * 1deg));
+  transform-origin: left bottom;
+  text-shadow: 0.045em 0.05em 0 var(--heading-shadow);
+}
+[dir='rtl'] .band-heading {
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.05;
+  transform-origin: right bottom;
+}
+/* The small plate under a heading: cream, outlined, tilted a touch, with a hard shadow. */
+.band-label {
+  transform: rotate(calc(var(--label-tilt) * var(--flip) * 1deg));
+}
+
+/* The marquee strip (components/ui/MarqueeStrip.tsx).
+   The track holds several copies of the sentence and slides by exactly one copy's width plus its
+   gap, so the loop is seamless. `--marquee-direction` is `reverse` under Arabic, so the words
+   travel with the reading direction rather than against it.
+
+   UNDER REDUCED MOTION THE STRIP IS STATIC, NOT PAUSED AND NOT REMOVED: the words are content, and
+   a paused marquee would leave one of them cut in half at the edge. The track simply stops being a
+   track and centres, showing the sentence whole. */
+@keyframes fokak-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.marquee-track {
+  animation: fokak-marquee 18s linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+  /* Only the real copy survives; the decorative repeats would otherwise stack up in one line. */
+  .marquee-track > [aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* ── THE HOVER (components/ui/HoverFill.tsx; owner, 2026-11-28) ───────────────────────────────────────────────────
+   A COLOUR SHIFT. It replaced the pattern-on-hover reveal. The fill layer carries its two colours as custom properties
+   and the stylesheet picks one. A host that should also GROW carries `.hover-pop` (below) — never a `:has()` rule.
+   Hover only where a pointer really hovers (a phone keeps `:hover` on whatever was last tapped); keyboard focus gets
+   the same answer outside that query. Reduced motion keeps the colour shift (not motion) and drops the scale. */
+[data-hover-fill] {
+  background-color: var(--fill-rest);
+}
+@media (hover: hover) {
+  .group:hover [data-hover-fill] {
+    background-color: var(--fill-hover);
+  }
+}
+.group:focus-visible [data-hover-fill] {
+  background-color: var(--fill-hover);
+}
+
+/* ── THE POP (2026-11-29): the small grow that goes WITH a colour shift, on the controls that grow. ──────────────────
+   A1 (owner: the nav "holds the large size, then snaps back"): the grow used to hang off `.group:has(> [data-hover-fill])`.
+   Measured in Chromium the enter and exit were symmetric (150ms each, no font-size change anywhere), but a `:has()` whose
+   match depends on `:hover` is re-evaluated LAZILY by some engines (Safari's invalidation is the known case), which is
+   exactly a size that lingers and then snaps. So: no `:has()` in any hover, the grow is an opt-in class on the element
+   itself, ONE transition declared on the element (the same duration and easing both ways), and `scale` — never
+   font-size, which re-flows the line. The NAV does not grow at all: its pill colour carries the hover. */
+/* ── EVERYTHING CLICKABLE ANSWERS (owner, 2026-11-30, round 4) ─────────────────────────────────────────────────────────
+   THE RULE: if it is clickable, it LIFTS on hover and visibly PRESSES on click or tap — every page, both languages.
+   The lift is defined ONCE, here, and every clickable uses it: the same distance (--lift-y) and the same curve
+   (--lift-ease, --lift-ms). The press is a small squeeze (--press-scale) ADDED to whatever colour change a control already
+   has on press — never instead of it. Reduced motion: the press stays, the lift goes.
+   What counts as clickable: links, enabled buttons, role=button/tab, <summary>, the product cards and the hero smiley —
+   on the storefront only (`html.brand-cursor`, set by Layout; admin and POS keep their own plain styling).
+   `translate` / `scale`, the individual properties, so they compose with any transform an element already wears.
+   The older per-component classes (.hover-lift, .hover-grow, .hover-pop, .link-pop, .text-lift) now all mean this one
+   lift; .link-pop keeps its colour shift. */
+:root {
+  --lift-y: -3px;
+  --lift-ms: 160ms;
+  --lift-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press-scale: 0.96;
+}
+html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, [data-smiley-tap]),
+.hover-lift,
+.hover-grow,
+.hover-pop,
+.link-pop,
+.text-lift {
+  transition-property: translate, scale, color, background-color, border-color, box-shadow, opacity, filter !important;
+  transition-duration: var(--lift-ms) !important;
+  transition-timing-function: var(--lift-ease) !important;
+}
+/* The focus ring is a box-shadow and must appear AT ONCE — never fade in with the lift's transition. */
+html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, [data-smiley-tap]):focus-visible {
+  transition-property: translate, scale, color, background-color, border-color, opacity, filter !important;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, [data-smiley-tap]):hover,
+  .hover-lift:hover,
+  .hover-grow:hover:not(:disabled),
+  .hover-pop:hover,
+  .link-pop:hover,
+  .text-lift:hover {
+    translate: 0 var(--lift-y);
+  }
+}
+html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, [data-smiley-tap]):active,
+.hover-lift:active,
+.hover-grow:active:not(:disabled),
+.hover-pop:active,
+.link-pop:active,
+.text-lift:active {
+  scale: var(--press-scale);
+}
+@media (hover: hover) {
+  .link-pop:hover {
+    color: var(--link-hover, currentColor);
+  }
+}
+.link-pop:focus-visible {
+  color: var(--link-hover, currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], [role='tab'], summary, [data-smiley-tap]),
+  .hover-lift,
+  .hover-grow,
+  .hover-pop,
+  .link-pop,
+  .text-lift {
+    transition-property: color, background-color, border-color, box-shadow, opacity, filter !important;
+  }
+}
+
+/* ── A BUTTON PRESSED AGAIN AND AGAIN NEVER MOVES (owner, 2026-12-02: "the card may move; the button may not") ──────────
+   Two ways a repeat-press control slid from under the pointer, both measured in a real browser on Build a Box's +:
+   1. SCROLL ANCHORING. The browser keeps one on-screen element still when the page changes, and it chose a DECORATION —
+      an aria-hidden doodle placed by percentage, which shifts when its section's height changes. The page scrolled 46px
+      on the first +, the button left the pointer, and presses 2–5 hit nothing. No decoration is ever the anchor: the
+      browser then anchors on real content (measured: 46px → 0). Site-wide, because every page has doodles.
+   2. ITS OWN LIFT AND PRESS. The −3px hover lift and the 0.86 press shrink move the button's edge; a pointer near it is
+      off the button for the next press. A control marked [data-repeat-press] keeps its colour states and never moves.
+   Marked: Build a Box's steppers, the card's − and +, the quick view's Add to cart and Add sauce. */
+[aria-hidden='true'] {
+  overflow-anchor: none;
+}
+[data-repeat-press],
+[data-repeat-press]:hover,
+[data-repeat-press]:active,
+[data-repeat-press][data-pressed] {
+  translate: none !important;
+  scale: none !important;
+  transform: none !important;
+}
+
+/* ── THE STAGGERED GRID (features/catalog/ProductGrid.tsx; owner, 2026-11-28) ───────────────────────────────────
+   Organized randomness, never random: each card's tilt comes from its id (--tilt, lib/cardTilt.ts); the offsets come
+   from the card's column, which the breakpoint fixes. `translate` and `rotate`, the individual properties, so they never
+   fight a hover's `scale` or a card's own transform, and they move nothing in the layout (the grid's bottom padding
+   holds the 32px drop). The column counts here match the grid's classes: 1 / 2 from sm / 3 from lg. */
+.stagger-grid > li {
+  rotate: var(--tilt, 0deg);
+  /* The column's drop + the card's own offset from its id + (the first card, beside the box card) its rise. */
+  translate: var(--inset-x, 0) calc(var(--stagger-y, 0px) + var(--jitter-y, 0px) + var(--lift, 0px));
+}
+/* MORE DISPLACEMENT, PROPERLY (owner, 2026-11-29, asked twice): bigger column drops, bigger phone insets, and the first
+   card RISES beside the box card (it sits about the box card's middle — the rise is 9rem/11rem, the box card's height at
+   lg/xl being ~16.5rem/20.5rem). Everything still from the card's place and its id: deterministic. */
+/* On a phone the cards lie down and fill the width (2026-11-30): a small alternating inset and half the tilt, so the
+   organised randomness stays without pushing a full-width card off the screen. */
+@media (max-width: 639px) {
+  .stagger-grid > li {
+    rotate: calc(var(--tilt, 0deg) * 0.5);
+    --jitter-y: 0px !important;
+  }
+  .stagger-grid > li:nth-child(odd) {
+    --inset-x: -0.4rem;
+  }
+  .stagger-grid > li:nth-child(even) {
+    --inset-x: 0.4rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .stagger-grid > li:nth-child(2n) {
+    --stagger-y: 4rem;
+  }
+}
+@media (min-width: 1024px) {
+  .stagger-grid > li:nth-child(3n + 2) {
+    --stagger-y: 5rem;
+  }
+  .stagger-grid[data-lift-first] > li:first-child {
+    --lift: -9rem;
+  }
+}
+@media (min-width: 1280px) {
+  .stagger-grid[data-lift-first] > li:first-child {
+    --lift: -11rem;
+  }
+}
+
+/* ── THE CARD (2026-11-29): HOVERING THE CARD DOES SOMETHING (owner: "the buttons respond, the card doesn't") ──────────
+   The whole card answers: it STRAIGHTENS (its tilt goes to 0), LIFTS 10px and casts a soft shadow — the card being
+   picked up. With a second photo it crossfades to it at the same time (CatalogCard `data-second-photo`). One transition,
+   both ways. Pointer devices only; reduced motion keeps the shadow and the crossfade (not motion), drops the lift and the
+   straightening. */
+.stagger-grid > li {
+  transition:
+    rotate var(--lift-ms) var(--lift-ease),
+    translate var(--lift-ms) var(--lift-ease);
+}
+/* The card presses like every clickable (its li lifts it on hover, above). */
+/* …except while one of its repeat-press controls (the − and +) is the thing pressed: the card shrinking carried the
+   button 6px with it, off the pointer (owner, 2026-12-02: "the card may move; the button may not"). */
+html.brand-cursor [data-product-card]:active:not(:has([data-repeat-press]:active)) {
+  scale: var(--press-scale);
+  transition: scale var(--lift-ms) var(--lift-ease), box-shadow 240ms ease-out;
+}
+.product-card {
+  transition: box-shadow 240ms ease-out;
+}
+[data-second-photo] {
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+@media (hover: hover) {
+  .stagger-grid > li:hover {
+    rotate: 0deg;
+    /* The card's lift is THE lift (--lift-y), like every clickable (round 4). */
+    translate: var(--inset-x, 0) calc(var(--stagger-y, 0px) + var(--jitter-y, 0px) + var(--lift, 0px) + var(--lift-y));
+  }
+  .product-card:hover {
+    box-shadow:
+      0 1px 2px rgba(36, 31, 58, 0.1),
+      0 24px 40px -14px rgba(36, 31, 58, 0.5);
+  }
+  .product-card:hover [data-second-photo] {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger-grid > li {
+    transition: none;
+  }
+  .stagger-grid > li:hover {
+    rotate: var(--tilt, 0deg);
+    translate: var(--inset-x, 0) calc(var(--stagger-y, 0px) + var(--jitter-y, 0px) + var(--lift, 0px));
+  }
+}
+/* Build a Box's step 2: two columns from sm, the second drops; one column below. Its tilt mirrors in Arabic (--flip,
+   set on [dir=rtl] for the cut bands above; 1 elsewhere). */
+.stagger-grid-2 > li {
+  rotate: calc(var(--tilt, 0deg) * var(--flip, 1));
+  translate: var(--inset-x, 0) var(--stagger-y, 0);
+}
+/* A phone: the rows fill the column, so the alternating inset NARROWS each row from one side (a translate pushed it
+   off the screen edge). */
+@media (max-width: 639px) {
+  .stagger-grid-2 > li:nth-child(odd) {
+    margin-inline-end: 0.875rem;
+  }
+  .stagger-grid-2 > li:nth-child(even) {
+    margin-inline-start: 0.875rem;
+  }
+}
+@media (min-width: 640px) {
+  .stagger-grid-2 > li:nth-child(2n) {
+    --stagger-y: 2rem;
+  }
+}
+
+/* ── THE FLIGHT (lib/flight.ts; owner, 2026-11-29): View Transitions styling, ONLY while one of our flights runs
+   (html.fokak-vt). The page changes underneath at once — the root does not crossfade — and only the named object moves:
+   the category photo (`fokak-photo`, shown as the photo it lands on, no crossfade of its own) or the quick-view card
+   (`fokak-card`, which morphs from the card into the panel). */
+html.fokak-vt::view-transition-old(root),
+html.fokak-vt::view-transition-new(root) {
+  animation: none;
+}
+html.fokak-vt::view-transition-group(fokak-photo),
+html.fokak-vt::view-transition-group(fokak-card) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 0.9, 0.24, 1);
+  z-index: 90;
+}
+html.fokak-vt::view-transition-old(fokak-photo) {
+  animation: none;
+  opacity: 0;
+}
+html.fokak-vt::view-transition-new(fokak-photo) {
+  animation: none;
+  opacity: 1;
+  object-fit: cover;
+}
+html.fokak-vt::view-transition-image-pair(fokak-card),
+html.fokak-vt::view-transition-old(fokak-card),
+html.fokak-vt::view-transition-new(fokak-card) {
+  animation-duration: 460ms;
+}
+
+/* ── THE QUICK VIEW (features/catalog/ProductQuickView.tsx): the page behind steps back a little and dims (no blur). The
+   scale is on #root (the overlay is in a portal outside it), about the middle of the screen; reduced motion: no scale,
+   the dim stays. */
+#root {
+  transition: scale 260ms cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+#root[data-stepped-back] {
+  scale: 0.97;
+}
+.quick-view-backdrop {
+  animation: quick-view-dim 220ms ease-out both;
+}
+@keyframes quick-view-dim {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root {
+    transition: none;
+  }
+  #root[data-stepped-back] {
+    scale: none;
+  }
+  .quick-view-backdrop {
+    animation: none;
+  }
+}
+
+/* ── THE CARD'S BUTTONS, STATE BY STATE (owner, 2026-11-30): rest, hover and press colours come from the card's own
+   colour (lib/cardTone.ts CART_BUTTON / BOX_BUTTON, set as CSS variables on the card) — no state ever looks like the
+   one before it or like the card. The fallbacks are the teal row, for a button outside a card. */
+.cta-cart {
+  background-color: var(--cart-rest-bg, #471e87);
+  color: var(--cart-rest-fg, #fdebdb);
+}
+.cta-box {
+  background-color: var(--box-rest-bg, #fdebdb);
+  color: var(--box-rest-fg, #471e87);
+}
+@media (hover: hover) {
+  .cta-cart:not(:disabled):hover {
+    background-color: var(--cart-hover-bg, #ffd400);
+    color: var(--cart-hover-fg, #471e87);
+  }
+  .cta-box:not(:disabled):hover {
+    background-color: var(--box-hover-bg, #ffd400);
+    color: var(--box-hover-fg, #471e87);
+  }
+}
+.cta-cart:not(:disabled):active {
+  background-color: var(--cart-press-bg, #241f3a);
+  color: var(--cart-press-fg, #ffd400);
+}
+.cta-box:not(:disabled):active {
+  background-color: var(--box-press-bg, #241f3a);
+  color: var(--box-press-fg, #ffd400);
+}
+
+/* ── FIGURE AND GROUND (owner, 2026-11-30): white product cards and Build a Box rows on the cream page, lifted by a SOFT,
+   PURPLE-TINTED shadow — never a black outline or a hard black shadow. */
+.lift-soft {
+  box-shadow:
+    0 1px 2px rgba(36, 31, 58, 0.1),
+    0 14px 30px -12px rgba(36, 31, 58, 0.42);
+}
+
+/* ── THE STICKY CATEGORY TABS (features/catalog/StickyCategoryTabs.tsx): slide down under the nav when the menu reaches
+   the top, back up when it leaves. Reduced motion: no slide. */
+.category-tabs {
+  translate: 0 -110%;
+  visibility: hidden;
+  transition:
+    translate 200ms ease-out,
+    visibility 0s linear 200ms;
+}
+.category-tabs[data-pinned] {
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate 200ms ease-out,
+    visibility 0s;
+}
+/* The three treatments (StickyCategoryTabs TAB_STYLE). None draws a full-width rule. */
+.category-tabs-list {
+  height: 100%;
+}
+.category-tabs[data-tab-style='capsule'] {
+  background: transparent;
+  pointer-events: none;
+}
+.category-tabs[data-tab-style='capsule'] .category-tabs-list {
+  pointer-events: auto;
+  width: max-content;
+  /* Contained on a phone (2026-11-30): never edge to edge, so both rounded ends always show; it scrolls inside. */
+  max-width: calc(100% - 16px) !important;
+  height: auto;
+  margin-top: 6px;
+  /* SIZED FOR THE FILLED PILL (owner, 2026-11-30: the bar looked a different shape with the first or last category
+     active). The active pill sits 6px from the capsule's inside edge on every side, plus 3px where its hard shadow falls
+     (down, and toward the inline end — the shadow mirrors in Arabic, so the logical end is right in both). */
+  padding-block: 6px 9px;
+  padding-inline: 6px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(36, 31, 58, 0.12),
+    0 12px 26px -10px rgba(36, 31, 58, 0.45);
+}
+.category-tabs[data-tab-style='capsule'] .category-tab {
+  border-radius: 999px;
+}
+.category-tabs[data-tab-style='pills'] {
+  background: #fdebdb;
+  box-shadow: 0 10px 20px -14px rgba(36, 31, 58, 0.55);
+}
+.category-tabs[data-tab-style='pills'] .category-tab {
+  border-radius: 999px;
+}
+.category-tabs[data-tab-style='pills'] .category-tab:not([data-active]) {
+  border-color: rgba(71, 30, 135, 0.3);
+  background: #ffffff;
+}
+.category-tabs[data-tab-style='band'] {
+  background: #471e87;
+  box-shadow: 0 10px 20px -14px rgba(36, 31, 58, 0.5);
+}
+.category-tabs[data-tab-style='band'] .category-tab:not([data-active]) {
+  color: #fdebdb;
+}
+.category-tabs[data-tab-style='band'] .category-tab[data-active] {
+  background: #ffd400;
+  color: #471e87;
+}
+
+/* ── THE TEXT LIFT: `.text-lift` is THE lift (see "EVERYTHING CLICKABLE ANSWERS"). The round-3 pill variant is kept for
+   comparison only — `html[data-lift-style='pill']`. */
+@media (hover: hover) {
+  html[data-lift-style='pill'] .category-tab.text-lift:not([data-active]):hover {
+    background: #471e87;
+    color: #ffd400;
+  }
+  html[data-lift-style='pill'] [data-hero] .text-lift:hover {
+    background: #351664;
+    color: #ffd400;
+    border-radius: 14px;
+    /* Wider, not taller: a spread upward would cover the line above's descenders (the "g" of "Big mood."). */
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-tabs,
+  .category-tabs[data-pinned] {
+    transition: none;
+  }
+}
+
+/* ── THE POP-IN (owner, 2026-11-30): the speech bubble's entrance — scale up with a small overshoot — given to the text
+   that earns it. The hero headline, line by line, with a tilt that settles (.hero-pop); the brand line under it rises
+   gently after (.hero-rise); section headings pop once as they scroll in (lib/usePopIn.ts: .pop-ready → [data-popped]).
+   Reduced motion: none of it — and nothing is ever hidden waiting for an animation. */
+@keyframes text-pop {
+  0% {
+    opacity: 0;
+    scale: 0.72;
+    rotate: -4deg;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.05;
+    rotate: 1deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes text-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pop {
+    transform-origin: bottom left;
+    animation: text-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  [dir='rtl'] .hero-pop {
+    transform-origin: bottom right;
+  }
+  .hero-rise {
+    animation: text-rise 380ms ease-out 330ms both;
+  }
+  .pop-ready:not([data-popped]) {
+    opacity: 0;
+  }
+  .pop-ready[data-popped] {
+    transform-origin: bottom left;
+    animation: text-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  [dir='rtl'] .pop-ready[data-popped] {
+    transform-origin: bottom right;
+  }
+}
+
+/* ── THE SMILEY'S SPEECH BUBBLE (features/catalog/LandingHero.tsx; owner, 2026-11-29) ───────────────────────────────
+   In: scales up FROM ITS TAIL (transform-origin on the mouth side) in ~180ms with a small overshoot; out in 120ms. It
+   never moves once shown (only `scale`; its position is fixed per line). Reduced motion: no scale — it simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .smiley-bubble {
+    animation: smiley-bubble-in 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .smiley-bubble[data-leaving] {
+    animation: smiley-bubble-out 120ms ease-in both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smiley-bubble[data-leaving] {
+    visibility: hidden;
+  }
+}
+@keyframes smiley-bubble-in {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes smiley-bubble-out {
+  from {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+
+/* ── THE STICKER (owner, 2026-11-29: the card's pills "read as weak") ───────────────────────────────────────────────
+   The brand's real control treatment, the one Build a Box's rows already wear: a black outline and a HARD offset shadow,
+   squarer corners, heavier type. On hover it lifts toward the pointer and its shadow deepens; pressed, it sinks into the
+   shadow. One transition, both ways. Reduced motion: no movement — the colour change (set per control) stays. */
+.sticker {
+  border: 2.5px solid #471e87;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #241F3A;
+  transition:
+    translate 150ms ease-out,
+    box-shadow 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+[dir='rtl'] .sticker {
+  box-shadow: -3px 3px 0 #241F3A;
+}
+@media (hover: hover) {
+  .sticker:not(:disabled):hover {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 #241F3A;
+  }
+  [dir='rtl'] .sticker:not(:disabled):hover {
+    translate: 2px -2px;
+    box-shadow: -5px 5px 0 #241F3A;
+  }
+}
+.sticker:not(:disabled):active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 #241F3A;
+}
+/* THE CARD'S QUANTITY STEPPER (owner, 2026-12-02; CatalogCard.tsx): the sticker's outline and shadow, but it NEVER moves
+   — it is pressed again and again, and a control that slides from under the pointer is missed. Its own surface keeps
+   the rest colour (the count is not a control); its − and + change colour only. */
+.sticker.stepper,
+.sticker.stepper:hover,
+.sticker.stepper:active {
+  translate: none;
+  box-shadow: 3px 3px 0 #241F3A;
+  background-color: var(--cart-rest-bg, #471e87);
+  color: var(--cart-rest-fg, #fdebdb);
+  overflow: hidden;
+}
+[dir='rtl'] .sticker.stepper,
+[dir='rtl'] .sticker.stepper:hover,
+[dir='rtl'] .sticker.stepper:active {
+  translate: none;
+  box-shadow: -3px 3px 0 #241F3A;
+}
+/* A sticker that is the visible "button" inside a larger link (the box card): it answers the LINK's hover. */
+@media (hover: hover) {
+  .group:hover [data-group-sticker] {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 #241F3A;
+    /* Yellow with purple words (8.13:1): coral with purple would be 3.86, under body-text contrast (ink is out). */
+    background-color: var(--color-fokak-yellow);
+    color: var(--color-fokak-purple);
+  }
+  [dir='rtl'] .group:hover [data-group-sticker] {
+    translate: 2px -2px;
+    box-shadow: -5px 5px 0 #241F3A;
+  }
+}
+.group:focus-visible [data-group-sticker] {
+  background-color: var(--color-fokak-yellow);
+  color: var(--color-fokak-purple);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .sticker:not(:disabled):hover,
+  [dir='rtl'] .sticker:not(:disabled):hover,
+  .sticker:not(:disabled):active,
+  .group:hover [data-group-sticker],
+  [dir='rtl'] .group:hover [data-group-sticker] {
+    translate: none;
+  }
+}
+
+/* The first-visit greeting (features/onboarding/WelcomeMascot.tsx). Applied with `motion-safe:`,
+   so under prefers-reduced-motion the card simply appears — still and instant, not a shortened
+   slide. */
+@keyframes fokak-welcome {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Paired with the keyframes above — a plain class, like `.animate-fokak-bump`, because these are
+   defined in CSS rather than in the Tailwind config. The component applies it with `motion-safe:`,
+   so under prefers-reduced-motion the card simply appears: still and instant, not a faster slide. */
+.animate-fokak-welcome {
+  animation: fokak-welcome 260ms ease-out;
+}
+
+/* The mascot buddy's hop when poked (components/ui/MascotBuddy.tsx). Applied with `motion-safe:`, so
+   under reduced motion the character stays put and the menu simply opens. */
+@keyframes fokak-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  25% {
+    transform: translateY(2px) scale(1.08, 0.9);
+  }
+  55% {
+    transform: translateY(-16px) scale(0.95, 1.06);
+  }
+  80% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.animate-fokak-hop {
+  animation: fokak-hop 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: 50% 100%;
+}
+
+/* The greeting (features/onboarding/WelcomeMascot.tsx): the buddy springs up out of the bottom edge,
+   and shrinks back into its corner when dismissed. `motion-safe:` on the way in; the way out is only
+   ever applied when reduced motion is off (the component checks), so both are motion-only. */
+@keyframes fokak-greet-in {
+  0% {
+    transform: translateY(110%) rotate(-8deg);
+  }
+  65% {
+    transform: translateY(-8%) rotate(4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+.animate-fokak-greet-in {
+  animation: fokak-greet-in 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes fokak-greet-out {
+  to {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+}
+.animate-fokak-greet-out {
+  animation: fokak-greet-out 380ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+/* The poke's sparkles: thrown out from the character and faded. Nothing under reduced motion. */
+@keyframes fokak-greet-spark {
+  from {
+    transform: translate(-50%, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--sx)), var(--sy)) scale(1.1) rotate(40deg);
+    opacity: 0;
+  }
+}
+.greet-spark {
+  opacity: 0;
+  animation: fokak-greet-spark 520ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .greet-spark {
+    animation: none;
+  }
+}
+
+/* THE CHIPS (features/catalog/CategoryChips.tsx): tilt + stagger by position, doubled from `md`,
+   where the chips wrap and have room to sit higher and lower. The hover lift ADDS to the stagger. */
+/* THE ROW'S EDGE FADES (phones only; CategoryChips.tsx). A mask, so the chips fade out rather than a
+   colour being painted over the band — the band stays whatever colour it is. The start fade appears only
+   once something is scrolled past, the end fade only while there is more to come. `to right` is the
+   start→end direction in English; Arabic flips it, so each fade sits at its logical edge. */
+@media (max-width: 767.98px) {
+  .chips-row {
+    --fade-before: 0px;
+    --fade-after: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #fff var(--fade-before), #fff calc(100% - var(--fade-after)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #fff var(--fade-before), #fff calc(100% - var(--fade-after)), transparent 100%);
+  }
+  [dir='rtl'] .chips-row {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, #fff var(--fade-before), #fff calc(100% - var(--fade-after)), transparent 100%);
+    mask-image: linear-gradient(to left, transparent 0, #fff var(--fade-before), #fff calc(100% - var(--fade-after)), transparent 100%);
+  }
+  .chips-row[data-more-before] {
+    --fade-before: 2.75rem;
+  }
+  .chips-row[data-more-after] {
+    --fade-after: 3.5rem;
+  }
+}
+
+.chip-stagger {
+  transform: translateY(var(--chip-drop, 0px)) rotate(var(--chip-tilt, 0deg));
+}
+@media (min-width: 768px) {
+  .chip-stagger {
+    transform: translateY(calc(var(--chip-drop, 0px) * 2)) rotate(var(--chip-tilt, 0deg));
+  }
+  .chip-stagger:hover,
+  .chip-stagger:focus-visible {
+    transform: translateY(calc(var(--chip-drop, 0px) * 2 - 3px)) rotate(var(--chip-tilt, 0deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip-stagger:hover,
+  .chip-stagger:focus-visible {
+    transform: translateY(calc(var(--chip-drop, 0px) * 2)) rotate(var(--chip-tilt, 0deg));
+  }
+}
+
+/* ── THE /links BUTTONS (features/links/linkParts.tsx) ───────────────────────────────────────────
+   The category chips' sticker, full width: a hard ink shadow and two states that never depend on each other:
+     · HOVER, only where a pointer really hovers (`@media (hover: hover)`): the sticker lifts and its shadow
+       grows; the icon tile tips. A phone keeps `:hover` on whatever was last tapped, so nothing here can
+       reach a touch screen and stick.
+     · PRESS, which stands on its own because most visitors never hover: the sticker sinks into its shadow and
+       turns yellow (ink on yellow, 9.25:1). `[data-pressed]` (pointer events) as well as `:active`, because iOS
+       applies `:active` to a tap only when the element has a touch listener.
+   Reduced motion: no movement; the press keeps its colour change, which is not motion. */
+.links-btn {
+  box-shadow: 5px 5px 0 #241F3A;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease-out,
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.links-icon {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) {
+  .links-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 8px 8px 0 #241F3A;
+  }
+  .links-btn:hover .links-icon {
+    transform: rotate(calc(-10deg * var(--flip))) scale(1.1);
+  }
+}
+.links-btn:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 8px 8px 0 #241F3A;
+}
+.links-btn:active,
+.links-btn[data-pressed] {
+  transform: translate(calc(4px * var(--flip)), 4px);
+  box-shadow: 1px 1px 0 #241F3A;
+  background-color: #ffd400;
+  color: #471e87;
+}
+@media (prefers-reduced-motion: reduce) {
+  .links-btn,
+  .links-icon {
+    transition: none;
+  }
+  .links-btn:hover,
+  .links-btn:focus-visible,
+  .links-btn:active,
+  .links-btn[data-pressed] {
+    transform: none;
+  }
+  .links-btn:hover .links-icon {
+    transform: none;
+  }
+}
+
+/* THE HERO RING'S IDLE BOB (features/catalog/LandingHero.tsx, 2026-11-28): the PICTURE inside each category link drifts
+   3px up and back, each on its own phase (an inline negative delay), so the ring reads as alive, not floating. The link
+   — the thing a visitor clicks — never moves. Reduced motion: none. */
+@keyframes hero-ring-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+.hero-ring-bob {
+  animation: hero-ring-bob 2.1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ring-bob {
+    animation: none;
+  }
+}
+
+/* ── THE SMILEY REACTS (features/catalog/LandingHero.tsx; owner, 2026-11-28) ─────────────────────────────────────
+   The eyes sit at --eye-x/--eye-y (written from the pointer) — or, while a category is hovered, at --look-x/--look-y
+   (toward it) — and the smile widens. The hovered entry's picture grows; the others dim very slightly. ALL OF IT ONLY
+   under `prefers-reduced-motion: no-preference`: with reduced motion the smiley, the pictures and their opacity stay
+   exactly as drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .smiley-eyes {
+    transform: translate(var(--eye-x, 0px), var(--eye-y, 0px));
+    transition: transform 140ms ease-out;
+  }
+  [data-smiley-interested] .smiley-eyes {
+    transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+  }
+  /* Interest: wide eyes (each about its own centre) — eased back to the drawn eyes on leave. */
+  .smiley-eye {
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-smiley-interested] .smiley-eye {
+    transform: scale(1.12, 1.35);
+  }
+  .hero-ring-pic {
+    transition: transform 200ms ease-out;
+  }
+  [data-ring-hovered] .hero-ring-pic {
+    transform: scale(1.05);
+  }
+  .hero-ring [data-ring-item] {
+    transition: opacity 200ms ease-out;
+  }
+  .hero-ring[data-ring-hovering] [data-ring-item]:not([data-ring-hovered]) {
+    opacity: 0.88;
+  }
+  /* More personality (2026-11-29): each plays ONCE per cause; nothing loops. */
+  [data-smiley-lively] .smiley-wink {
+    animation: smiley-wink 440ms ease-in-out 1000ms 1 both;
+  }
+  [data-hero-smiley] {
+    transition:
+      rotate 300ms ease-out,
+      translate 300ms ease-out;
+  }
+  /* Interest: the face leans in toward the category — and comes back to rest the same way. */
+  [data-hero-smiley][data-smiley-interested] {
+    rotate: var(--look-tilt, 0deg);
+    translate: var(--lean-x, 0%) var(--lean-y, 0%);
+  }
+  [data-hero-smiley][data-smiley-yum='0'] {
+    animation: smiley-yum-a 560ms ease-out 1 both;
+  }
+  [data-hero-smiley][data-smiley-yum='1'] {
+    animation: smiley-yum-b 560ms ease-out 1 both;
+  }
+}
+@keyframes smiley-wink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  40%,
+  60% {
+    transform: scaleY(0.1);
+  }
+}
+/* Two identical keyframe sets, so swapping the attribute (0 ↔ 1) on each new choice restarts the bounce. */
+@keyframes smiley-yum-a {
+  0%,
+  100% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.1 0.9;
+  }
+  60% {
+    scale: 0.96 1.05;
+  }
+}
+@keyframes smiley-yum-b {
+  0%,
+  100% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.1 0.9;
+  }
+  60% {
+    scale: 0.96 1.05;
+  }
+}
+
+/* ── THE BRAND CURSOR (owner, 2026-11-29) ─────────────────────────────────────────────────────────────────────────────
+   The ARROW keeps its shape; its colour and texture become the brand's sticker: yellow, an ink outline and a hard ink
+   shadow (so it reads on the yellow nav, the purple hero and the cream page alike). Three variants: default (yellow),
+   pointer (coral — "this is a thing you can press"), text (an ink I-beam with a cream edge). The HOTSPOT is exactly at the
+   tip: the arrow's tip is drawn at (3,3) and the hotspot says 3 3; the I-beam's at its centre. A native CSS cursor, drawn
+   by the operating system — it cannot lag behind the pointer at any size. Never on touch: only with a fine pointer that
+   hovers, and only on the storefront (Layout sets html.brand-cursor; the admin and POS keep the system cursor). */
+@media (hover: hover) and (pointer: fine) {
+  html.brand-cursor,
+  html.brand-cursor body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2228%22 height=%2228%22 viewBox=%220 0 28 28%22%3E%3Cpath d=%22M3 3 L3 21 L7.6 16.6 L10.8 23.6 L14 22.2 L10.8 15.4 L17 15.4 Z%22 transform=%22translate(1.6 1.6)%22 fill=%22%23241F3A%22/%3E%3Cpath d=%22M3 3 L3 21 L7.6 16.6 L10.8 23.6 L14 22.2 L10.8 15.4 L17 15.4 Z%22 fill=%22%23FFD400%22 stroke=%22%23241F3A%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 3 3, auto;
+  }
+  html.brand-cursor :is(a[href], button:not(:disabled), [role='button'], label[for], select, summary, .cursor-pointer, input[type='checkbox'], input[type='radio']) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2228%22 height=%2228%22 viewBox=%220 0 28 28%22%3E%3Cpath d=%22M3 3 L3 21 L7.6 16.6 L10.8 23.6 L14 22.2 L10.8 15.4 L17 15.4 Z%22 transform=%22translate(1.6 1.6)%22 fill=%22%23241F3A%22/%3E%3Cpath d=%22M3 3 L3 21 L7.6 16.6 L10.8 23.6 L14 22.2 L10.8 15.4 L17 15.4 Z%22 fill=%22%23FF851A%22 stroke=%22%23241F3A%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 3 3, pointer;
+  }
+  html.brand-cursor :is(input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']), textarea, [contenteditable='true']) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2228%22 viewBox=%220 0 24 28%22%3E%3Cpath d=%22M8 3 H16 M12 3 V25 M8 25 H16%22 stroke=%22%23FDEBDB%22 stroke-width=%225%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M8 3 H16 M12 3 V25 M8 25 H16%22 stroke=%22%23241F3A%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E") 12 14, text;
+  }
+}
+
+/* THE DELIVERY PIN on a Mapbox map (components/map/LocationMap.tsx, maps stage 1, 2026-11-28): a purple teardrop with a
+   yellow centre, the brand's two primaries, outlined in cream so it reads on any map colour. Its tip is the point
+   (`anchor: 'bottom'`). */
+.fokak-map-pin-wrap {
+  width: 30px;
+  height: 40px;
+  cursor: grab;
+}
+.fokak-map-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-fokak-purple);
+  border: 3px solid var(--color-fokak-cream);
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 8px rgb(36 31 58 / 0.35); /* navy #241F3A (was the pre-palette #061D55) */
+}
+.fokak-map-pin::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--color-fokak-yellow);
+}

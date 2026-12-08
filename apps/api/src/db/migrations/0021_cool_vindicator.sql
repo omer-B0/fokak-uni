@@ -1,0 +1,1 @@
+ALTER TABLE "shipping_zones" ADD COLUMN "pin_areas" jsonb;

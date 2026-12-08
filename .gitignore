@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+*.log
+.DS_Store
+
+# Database dumps never belong in the repository.
+*.dump
+*.sql.gz
+*.sql
+!apps/api/src/db/migrations/*.sql
+!apps/api/src/db/migrations/rollback/*.sql
